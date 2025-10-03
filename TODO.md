@@ -108,12 +108,13 @@
   - [x] Secure authentication
 
 ## Deployment and Submission
-- [ ] GitHub Repository:
-  - [ ] Push complete project to GitHub
-  - [ ] Ensure proper .gitignore
+- [x] GitHub Repository:
+  - [x] Push complete project to GitHub
+  - [x] Ensure proper .gitignore
 - [ ] Hosting:
   - [ ] Host the application (e.g., on a cloud platform)
   - [ ] Submit hosting link
 - [x] Documentation:
   - [x] README with setup instructions
   - [x] API documentation
+  - [x] DEPLOYMENT.md with hosting guide
