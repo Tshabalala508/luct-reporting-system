@@ -23,8 +23,9 @@ const ClassList = ({ user }) => {
   const fetchData = async () => {
     try {
       const token = localStorage.getItem('token');
+      const classesUrl = user.role === 'lecturer' ? `/api/classes/lecturer/${user.id}` : '/api/classes';
       const [classesRes, coursesRes, lecturersRes] = await Promise.all([
-        axios.get('/api/classes', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(classesUrl, { headers: { Authorization: `Bearer ${token}` } }),
         axios.get('/api/courses', { headers: { Authorization: `Bearer ${token}` } }),
         axios.get('/api/users/lecturers', { headers: { Authorization: `Bearer ${token}` } })
       ]);
@@ -48,6 +49,26 @@ const ClassList = ({ user }) => {
       setClasses(response.data);
     } catch (error) {
       console.error('Error searching classes:', error);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get('/api/classes/export/excel', {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'classes.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error exporting classes:', error);
     }
   };
 
@@ -75,7 +96,7 @@ const ClassList = ({ user }) => {
   return (
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Class Management</h2>
+        <h2>{user.role === 'lecturer' ? 'My Classes' : 'Class Management'}</h2>
         {(user.role === 'pl' || user.role === 'prl') && (
           <button
             className="btn btn-primary"
@@ -179,16 +200,23 @@ const ClassList = ({ user }) => {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5>All Classes</h5>
-            <form onSubmit={handleSearch} className="d-flex">
-              <input
-                type="text"
-                className="form-control me-2"
-                placeholder="Search classes..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button type="submit" className="btn btn-outline-primary">Search</button>
-            </form>
+            <div className="d-flex align-items-center">
+              {(user.role === 'pl' || user.role === 'prl') && (
+                <button className="btn btn-success me-2" onClick={handleExportExcel}>
+                  Export to Excel
+                </button>
+              )}
+              <form onSubmit={handleSearch} className="d-flex">
+                <input
+                  type="text"
+                  className="form-control me-2"
+                  placeholder="Search classes..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <button type="submit" className="btn btn-outline-primary">Search</button>
+              </form>
+            </div>
           </div>
 
           {loading ? (

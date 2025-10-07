@@ -31,9 +31,11 @@ function App() {
 
   const Layout = ({ children }) => (
     <>
-      <Navigation user={user} setUser={setUser} />
-      <div className="container mt-4">
-        {children}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <Navigation user={user} setUser={setUser} />
+        <div className="container mt-4" style={{ flex: 1 }}>
+          {children}
+        </div>
       </div>
       <Footer />
     </>

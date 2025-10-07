@@ -1,4 +1,5 @@
 const Course = require('../models/Course');
+const xlsx = require('xlsx');
 
 const getAllCourses = async (req, res) => {
     try {
@@ -80,6 +81,25 @@ const searchCourses = async (req, res) => {
     }
 };
 
+const exportCoursesToExcel = async (req, res) => {
+    try {
+        const courses = await Course.findAll();
+
+        const worksheet = xlsx.utils.json_to_sheet(courses);
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Courses');
+
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename=courses.xlsx');
+        res.send(buffer);
+    } catch (error) {
+        console.error('Export courses error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     getAllCourses,
     getCourseById,
@@ -87,5 +107,6 @@ module.exports = {
     createCourse,
     updateCourse,
     deleteCourse,
-    searchCourses
+    searchCourses,
+    exportCoursesToExcel
 };

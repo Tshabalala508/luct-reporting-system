@@ -6,7 +6,8 @@ const {
     createCourse,
     updateCourse,
     deleteCourse,
-    searchCourses
+    searchCourses,
+    exportCoursesToExcel
 } = require('../controllers/courseController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -32,5 +33,8 @@ router.delete('/:id', authenticateToken, authorizeRoles('pl', 'prl'), deleteCour
 
 // Search courses
 router.get('/search', authenticateToken, searchCourses);
+
+// Export courses to Excel
+router.get('/export/excel', authenticateToken, authorizeRoles('pl', 'prl'), exportCoursesToExcel);
 
 module.exports = router;

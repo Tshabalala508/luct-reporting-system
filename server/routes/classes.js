@@ -7,7 +7,8 @@ const {
     createClass,
     updateClass,
     deleteClass,
-    searchClasses
+    searchClasses,
+    exportClassesToExcel
 } = require('../controllers/classController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -36,5 +37,8 @@ router.delete('/:id', authenticateToken, authorizeRoles('pl', 'prl'), deleteClas
 
 // Search classes
 router.get('/search', authenticateToken, searchClasses);
+
+// Export classes to Excel
+router.get('/export/excel', authenticateToken, authorizeRoles('pl', 'prl'), exportClassesToExcel);
 
 module.exports = router;

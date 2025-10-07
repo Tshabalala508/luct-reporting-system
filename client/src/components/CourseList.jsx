@@ -43,6 +43,26 @@ const CourseList = ({ user }) => {
     }
   };
 
+  const handleExportExcel = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get('/api/courses/export/excel', {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'courses.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error exporting courses:', error);
+    }
+  };
+
   const handleAddCourse = async (e) => {
     e.preventDefault();
     try {
@@ -130,16 +150,23 @@ const CourseList = ({ user }) => {
         <div className="card-body">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5>All Courses</h5>
-            <form onSubmit={handleSearch} className="d-flex">
-              <input
-                type="text"
-                className="form-control me-2"
-                placeholder="Search courses..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <button type="submit" className="btn btn-outline-primary">Search</button>
-            </form>
+            <div className="d-flex align-items-center">
+              {(user.role === 'pl' || user.role === 'prl') && (
+                <button className="btn btn-success me-2" onClick={handleExportExcel}>
+                  Export to Excel
+                </button>
+              )}
+              <form onSubmit={handleSearch} className="d-flex">
+                <input
+                  type="text"
+                  className="form-control me-2"
+                  placeholder="Search courses..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <button type="submit" className="btn btn-outline-primary">Search</button>
+              </form>
+            </div>
           </div>
 
           {loading ? (
