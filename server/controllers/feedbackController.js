@@ -1,4 +1,5 @@
 const Feedback = require('../models/Feedback');
+const xlsx = require('xlsx');
 
 const getAllFeedback = async (req, res) => {
     try {
@@ -102,6 +103,26 @@ const searchFeedback = async (req, res) => {
     }
 };
 
+const exportFeedbackToExcel = async (req, res) => {
+    try {
+        const { faculty } = req.query;
+        const feedback = faculty ? await Feedback.findByFaculty(faculty) : await Feedback.findAll();
+
+        const worksheet = xlsx.utils.json_to_sheet(feedback);
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Feedback');
+
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename=feedback.xlsx');
+        res.send(buffer);
+    } catch (error) {
+        console.error('Export feedback error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     getAllFeedback,
     getFeedbackById,
@@ -111,5 +132,6 @@ module.exports = {
     createFeedback,
     updateFeedback,
     deleteFeedback,
-    searchFeedback
+    searchFeedback,
+    exportFeedbackToExcel
 };

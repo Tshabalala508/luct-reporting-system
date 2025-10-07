@@ -1,4 +1,5 @@
 const Rating = require('../models/Rating');
+const xlsx = require('xlsx');
 
 const getAllRatings = async (req, res) => {
     try {
@@ -102,6 +103,26 @@ const searchRatings = async (req, res) => {
     }
 };
 
+const exportRatingsToExcel = async (req, res) => {
+    try {
+        const { faculty } = req.query;
+        const ratings = faculty ? await Rating.findByFaculty(faculty) : await Rating.findAll();
+
+        const worksheet = xlsx.utils.json_to_sheet(ratings);
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Ratings');
+
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename=ratings.xlsx');
+        res.send(buffer);
+    } catch (error) {
+        console.error('Export ratings error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     getAllRatings,
     getRatingById,
@@ -111,5 +132,6 @@ module.exports = {
     createRating,
     updateRating,
     deleteRating,
-    searchRatings
+    searchRatings,
+    exportRatingsToExcel
 };

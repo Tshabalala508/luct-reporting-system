@@ -8,7 +8,8 @@ const {
     createFeedback,
     updateFeedback,
     deleteFeedback,
-    searchFeedback
+    searchFeedback,
+    exportFeedbackToExcel
 } = require('../controllers/feedbackController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -40,5 +41,8 @@ router.delete('/:id', authenticateToken, authorizeRoles('prl'), deleteFeedback);
 
 // Search feedback
 router.get('/search', authenticateToken, searchFeedback);
+
+// Export feedback to Excel
+router.get('/export/excel', authenticateToken, authorizeRoles('prl', 'pl'), exportFeedbackToExcel);
 
 module.exports = router;

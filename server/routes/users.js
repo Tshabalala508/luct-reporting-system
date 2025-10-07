@@ -4,7 +4,8 @@ const {
     getUserById,
     getLecturers,
     updateUser,
-    deleteUser
+    deleteUser,
+    exportUsersToExcel
 } = require('../controllers/userController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -24,5 +25,8 @@ router.put('/:id', authenticateToken, authorizeRoles('pl'), updateUser);
 
 // Delete user (PL only)
 router.delete('/:id', authenticateToken, authorizeRoles('pl'), deleteUser);
+
+// Export users to Excel
+router.get('/export/excel', authenticateToken, authorizeRoles('pl'), exportUsersToExcel);
 
 module.exports = router;

@@ -50,9 +50,71 @@ const Monitoring = ({ user }) => {
     }
   };
 
+  const handleExportReports = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`/api/reports/export/excel?faculty=${user.faculty}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'reports.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error exporting reports:', error);
+    }
+  };
+
+  const handleExportRatings = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`/api/ratings/export/excel?faculty=${user.faculty}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'ratings.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error exporting ratings:', error);
+    }
+  };
+
+  const handleExportFeedback = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`/api/feedback/export/excel?faculty=${user.faculty}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'feedback.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('Error exporting feedback:', error);
+    }
+  };
+
   const renderReportsTab = () => (
     <div>
       <h4>Reports Overview</h4>
+      <div className="mb-3">
+        <button className="btn btn-success" onClick={handleExportReports}>
+          Download Excel
+        </button>
+      </div>
       {loading ? (
         <p>Loading...</p>
       ) : (
@@ -93,6 +155,11 @@ const Monitoring = ({ user }) => {
   const renderRatingsTab = () => (
     <div>
       <h4>Ratings Overview</h4>
+      <div className="mb-3">
+        <button className="btn btn-success" onClick={handleExportRatings}>
+          Download Excel
+        </button>
+      </div>
       {loading ? (
         <p>Loading...</p>
       ) : (
@@ -133,6 +200,11 @@ const Monitoring = ({ user }) => {
   const renderFeedbackTab = () => (
     <div>
       <h4>Feedback Overview</h4>
+      <div className="mb-3">
+        <button className="btn btn-success" onClick={handleExportFeedback}>
+          Download Excel
+        </button>
+      </div>
       {loading ? (
         <p>Loading...</p>
       ) : (

@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const xlsx = require('xlsx');
 
 const getAllUsers = async (req, res) => {
     try {
@@ -57,10 +58,30 @@ const deleteUser = async (req, res) => {
     }
 };
 
+const exportUsersToExcel = async (req, res) => {
+    try {
+        const users = await User.findAll();
+
+        const worksheet = xlsx.utils.json_to_sheet(users);
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, 'Users');
+
+        const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', 'attachment; filename=users.xlsx');
+        res.send(buffer);
+    } catch (error) {
+        console.error('Export users error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     getAllUsers,
     getUserById,
     getLecturers,
     updateUser,
-    deleteUser
+    deleteUser,
+    exportUsersToExcel
 };

@@ -8,7 +8,8 @@ const {
     createRating,
     updateRating,
     deleteRating,
-    searchRatings
+    searchRatings,
+    exportRatingsToExcel
 } = require('../controllers/ratingController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -40,5 +41,8 @@ router.delete('/:id', authenticateToken, authorizeRoles('student'), deleteRating
 
 // Search ratings
 router.get('/search', authenticateToken, searchRatings);
+
+// Export ratings to Excel
+router.get('/export/excel', authenticateToken, authorizeRoles('prl', 'pl'), exportRatingsToExcel);
 
 module.exports = router;
