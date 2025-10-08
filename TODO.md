@@ -1,19 +1,7 @@
-# TODO: Add Downloadable Excel Everywhere Needed
+# TODO: Reverted ClassList to use API instead of hardcoded data
 
-## Server Side
-- [x] Add exportRatingsToExcel function to server/controllers/ratingController.js
-- [x] Add exportFeedbackToExcel function to server/controllers/feedbackController.js
-- [x] Add exportUsersToExcel function to server/controllers/userController.js
-- [x] Add /export/excel route to server/routes/ratings.js
-- [x] Add /export/excel route to server/routes/feedback.js
-- [x] Add /export/excel route to server/routes/users.js
-
-## Client Side
-- [x] Add export buttons to Monitoring.jsx for Reports, Ratings, and Feedback tabs
-- [x] Implement handleExportExcel functions for each tab in Monitoring.jsx
-
-## Testing
-- [x] Test Excel downloads from ReportsList (already exists)
-- [x] Test Excel downloads from CourseList (already exists)
-- [x] Test Excel downloads from ClassList (already exists)
-- [x] Test Excel downloads from Monitoring tabs
+## Tasks
+- [x] Revert client/src/components/ClassList.jsx to fetch classes from API
+- [x] Add axios import and API calls
+- [x] Implement search via API
+- [x] Handle lecturer role to fetch their classes

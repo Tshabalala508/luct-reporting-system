@@ -30,7 +30,16 @@ const getReport = async (req, res) => {
 const getReportsByLecturer = async (req, res) => {
     try {
         const { lecturerId } = req.params;
+        const user = req.user;
+
+        // Lecturers can only view their own reports
+        if (user.role === 'lecturer' && user.id != lecturerId) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
+        console.log(`Fetching reports for lecturer ID: ${lecturerId} by user ${user.id} (${user.role})`);
         const reports = await Report.findByLecturer(lecturerId);
+        console.log(`Found ${reports.length} reports`);
         res.json(reports);
     } catch (error) {
         console.error('Get reports by lecturer error:', error);

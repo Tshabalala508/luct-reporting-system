@@ -70,7 +70,15 @@ async function initDatabase() {
             ('CS101-B', 1, 1, 'Room 102', '14:00:00'),
             ('BM201-A', 2, 2, 'Room 201', '10:00:00'),
             ('CS202-A', 3, 1, 'Lab 1', '11:00:00'),
-            ('BM301-A', 4, 2, 'Room 301', '13:00:00')`
+            ('BM301-A', 4, 2, 'Room 301', '13:00:00')`,
+
+            // Insert sample reports
+            `INSERT IGNORE INTO reports (class_id, week_of_reporting, date_of_lecture, topic_taught, learning_outcomes, lecturer_recommendations, actual_students_present, total_registered_students) VALUES
+            (1, 1, '2023-09-01', 'Introduction to Programming', 'Students learned basic programming concepts', 'More practice exercises needed', 25, 30),
+            (1, 2, '2023-09-08', 'Variables and Data Types', 'Understanding of data types', 'Review session helpful', 28, 30),
+            (2, 1, '2023-09-02', 'Business Fundamentals', 'Basic business concepts covered', 'Group discussions effective', 20, 25),
+            (3, 1, '2023-09-03', 'Data Structures Basics', 'Arrays and linked lists introduced', 'Lab session was productive', 15, 20),
+            (4, 1, '2023-09-04', 'Marketing Strategies', 'Marketing mix discussed', 'Case studies engaging', 22, 25)`
         ];
 
         for (const query of sampleDataQueries) {
