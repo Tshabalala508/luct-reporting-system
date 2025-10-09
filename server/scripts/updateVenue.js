@@ -13,7 +13,7 @@ async function updateVenue() {
         const connection = await mysql.createConnection(dbConfig);
 
         await connection.execute(
-            "UPDATE classes SET venue = CONCAT('Room ', id) WHERE venue IS NULL OR venue = ''"
+            "UPDATE classes SET lecturer_id = CASE WHEN class_name LIKE 'CS%' THEN 1 WHEN class_name LIKE 'BM%' THEN 2 ELSE lecturer_id END"
         );
 
         console.log('Venue updated successfully');

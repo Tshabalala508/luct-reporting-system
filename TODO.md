@@ -1,5 +1,3 @@
-- [x] Add CSS classes to client/src/styles/App.css for inline styles
-- [x] Update client/src/App.jsx to use CSS classes instead of inline styles
-- [x] Update client/src/components/ReportsList.jsx to use CSS class
-- [x] Update client/src/components/ReportForm.jsx to use CSS class for readonly inputs
-- [x] Test the application to ensure styles are applied correctly
+- [ ] Modify updateVenue.js to update lecturer_id based on class_name patterns (CS -> 1, BM -> 2)
+- [ ] Run the updateVenue.js script to update the database
+- [ ] Test if reports can be fetched correctly
