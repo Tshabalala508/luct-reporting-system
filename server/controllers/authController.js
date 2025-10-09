@@ -70,7 +70,28 @@ const login = async (req, res) => {
     }
 };
 
+const me = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json({
+            id: user.id,
+            email: user.email,
+            full_name: user.full_name,
+            role: user.role,
+            faculty: user.faculty
+        });
+    } catch (error) {
+        console.error('Me error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
 module.exports = {
     register,
-    login
+    login,
+    me
 };

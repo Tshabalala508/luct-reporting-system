@@ -10,6 +10,18 @@ const Navigation = ({ user, setUser }) => {
     navigate('/login');
   };
 
+  if (!user) {
+    return (
+      <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div className="container">
+          <Link className="navbar-brand" to="/dashboard">
+            LUCT Reporting System
+          </Link>
+        </div>
+      </nav>
+    );
+  }
+
   const getNavigationItems = () => {
     switch (user.role) {
       case 'student':

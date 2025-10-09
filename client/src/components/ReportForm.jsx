@@ -151,11 +151,10 @@ const ReportForm = ({ user }) => {
               <label>Faculty Name</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.faculty || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -164,11 +163,10 @@ const ReportForm = ({ user }) => {
               <label>Class Name</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.class_name || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -193,11 +191,10 @@ const ReportForm = ({ user }) => {
               <label>Course Name</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.course_name || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -209,11 +206,10 @@ const ReportForm = ({ user }) => {
               <label>Course Code</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.course_code || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -222,10 +218,9 @@ const ReportForm = ({ user }) => {
               <label>Lecturer's Name</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={user.full_name}
                 readOnly
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -237,11 +232,10 @@ const ReportForm = ({ user }) => {
               <label>Venue of the Class</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.venue || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>
@@ -250,11 +244,10 @@ const ReportForm = ({ user }) => {
               <label>Scheduled Lecture Time</label>
               <input
                 type="time"
-                className="form-control"
+                className="form-control readonly-input"
                 value={selectedClassData?.scheduled_time || ''}
                 readOnly
                 placeholder="Select a class to auto-populate"
-                style={{ backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
               />
             </div>
           </div>

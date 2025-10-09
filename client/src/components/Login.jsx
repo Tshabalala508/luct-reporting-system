@@ -1,14 +1,16 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios'
 
 const Login = ({ setUser }) => {
+  const location = useLocation()
+  const preselectedRole = location.state?.preselectedRole
   const [isRegister, setIsRegister] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     full_name: '',
-    role: 'student',
+    role: preselectedRole || 'student',
     faculty: ''
   })
   const [error, setError] = useState('')
@@ -61,9 +63,45 @@ const Login = ({ setUser }) => {
             <div className="card-body">
               <h3 className="card-title text-center">LUCT Reporting System</h3>
               <h5 className="card-title text-center mb-4">Login</h5>
-              
+
+              {!preselectedRole && (
+                <div className="mb-4">
+                  <h6>Quick Login (for testing - select role):</h6>
+                  <div className="d-flex justify-content-between flex-wrap">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-sm me-2 mb-2"
+                      onClick={() => setFormData({ ...formData, email: 'student1@luct.edu', password: 'student123' })}
+                    >
+                      Student
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm me-2 mb-2"
+                      onClick={() => setFormData({ ...formData, email: 'lecturer1@luct.edu', password: 'lecturer123' })}
+                    >
+                      Lecturer
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-info btn-sm me-2 mb-2"
+                      onClick={() => setFormData({ ...formData, email: 'prl1@luct.edu', password: 'prl123' })}
+                    >
+                      PRL
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-success btn-sm mb-2"
+                      onClick={() => setFormData({ ...formData, email: 'pl1@luct.edu', password: 'pl123' })}
+                    >
+                      PL
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {error && <div className="alert alert-danger">{error}</div>}
-              
+
               <form onSubmit={handleSubmit}>
                 {isRegister && (
                   <>

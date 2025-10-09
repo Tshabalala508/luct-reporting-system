@@ -24,9 +24,10 @@ class Class {
 
     static async findByLecturer(lecturerId) {
         const [rows] = await pool.execute(`
-            SELECT c.*, co.course_name, co.course_code, co.faculty
+            SELECT c.*, co.course_name, co.course_code, co.faculty, u.full_name as lecturer_name
             FROM classes c
             JOIN courses co ON c.course_id = co.id
+            JOIN users u ON c.lecturer_id = u.id
             WHERE c.lecturer_id = ?
         `, [lecturerId]);
         return rows;

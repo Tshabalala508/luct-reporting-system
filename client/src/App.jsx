@@ -1,7 +1,9 @@
 import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import axios from 'axios'
 import Login from './components/Login'
 import Dashboard from './components/Dashboard'
+import Home from './components/Home'
 import ReportForm from './components/ReportForm'
 import ReportsList from './components/ReportsList'
 import RatingForm from './components/RatingForm'
@@ -20,8 +22,17 @@ function App() {
   React.useEffect(() => {
     const token = localStorage.getItem('token')
     if (token) {
-      // You could validate the token here or just assume it's valid
-      // For now, we'll keep it simple
+      // Validate token and get user info
+      axios.get('/api/auth/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(response => {
+        setUser(response.data)
+      })
+      .catch(error => {
+        console.error('Token validation failed:', error)
+        localStorage.removeItem('token')
+      })
     }
   }, [])
 
@@ -31,9 +42,9 @@ function App() {
 
   const Layout = ({ children }) => (
     <>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="app-layout">
         <Navigation user={user} setUser={setUser} />
-        <div className="container mt-4" style={{ flex: 1 }}>
+        <div className="container mt-4 app-content">
           {children}
         </div>
       </div>
@@ -45,11 +56,11 @@ function App() {
     <div className="App">
       <Routes>
         <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/" element={<Navigate to="/dashboard" />} />
+        <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/dashboard" element={
           <ProtectedRoute>
             <Layout>
-              <Dashboard user={user} setUser={setUser} />
+              <Dashboard user={user} />
             </Layout>
           </ProtectedRoute>
         } />

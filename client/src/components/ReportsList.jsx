@@ -80,7 +80,7 @@ const ReportsList = ({ user }) => {
       <h2>Reports</h2>
 
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <div className="input-group" style={{ maxWidth: '400px' }}>
+        <div className="input-group search-input-group">
           <input
             type="text"
             className="form-control"
