@@ -1,9 +1,15 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { validationResult } = require('express-validator');
 const User = require('../models/User');
 
 const register = async (req, res) => {
     try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ error: errors.array().map(e => e.msg).join(', ') || 'Validation error' });
+        }
+
         const { email, password, full_name, role, faculty } = req.body;
 
         // Check if user exists
@@ -33,6 +39,11 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
     try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ error: errors.array().map(e => e.msg).join(', ') || 'Validation error' });
+        }
+
         const { email, password } = req.body;
 
         // Find user

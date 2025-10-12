@@ -16,8 +16,8 @@ router.post('/register', [
 
 // Login route
 router.post('/login', [
-    body('email').isEmail().normalizeEmail(),
-    body('password').notEmpty()
+    body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+    body('password').notEmpty().withMessage('Password is required')
 ], login);
 
 // Me route

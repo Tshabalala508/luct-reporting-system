@@ -1,7 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const pool = require('./config/database');
+const nodemailer = require('nodemailer');
+const db = require('./config/database');
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS
+  }
+});
 
 const app = express();
 
@@ -31,21 +40,24 @@ app.get('/', (req, res) => {
     res.json({ message: 'LUCT Reporting System API is running!' });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000; // Updated port
 
 // Test database connection
-async function testDatabaseConnection() {
+function testDatabaseConnection() {
     try {
-        const connection = await pool.getConnection();
+        db.prepare('SELECT 1').get();
         console.log('Database connected successfully!');
-        connection.release();
     } catch (error) {
         console.error('Database connection failed:', error.message);
         process.exit(1);
     }
 }
 
-app.listen(PORT, async () => {
+// Initialize database if needed
+const initDb = require('./scripts/initDatabase');
+initDb();
+
+app.listen(PORT, () => {
     console.log(`LUCT Reporting System Server running on port ${PORT}`);
-    await testDatabaseConnection();
+    testDatabaseConnection();
 });

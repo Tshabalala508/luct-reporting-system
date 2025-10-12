@@ -1,48 +1,48 @@
-const pool = require('../config/database');
+const db = require('../config/database');
 
 class Course {
-    static async findAll() {
-        const [rows] = await pool.execute('SELECT * FROM courses');
-        return rows;
+    static findAll() {
+        const stmt = db.prepare('SELECT * FROM courses');
+        return stmt.all();
     }
 
-    static async findById(id) {
-        const [rows] = await pool.execute('SELECT * FROM courses WHERE id = ?', [id]);
-        return rows[0];
+    static findById(id) {
+        const stmt = db.prepare('SELECT * FROM courses WHERE id = ?');
+        return stmt.get(id);
     }
 
-    static async findByFaculty(faculty) {
-        const [rows] = await pool.execute('SELECT * FROM courses WHERE faculty = ?', [faculty]);
-        return rows;
+    static findByFaculty(faculty) {
+        const stmt = db.prepare('SELECT * FROM courses WHERE faculty = ?');
+        return stmt.all(faculty);
     }
 
-    static async create(courseData) {
+    static create(courseData) {
         const { course_name, course_code, faculty } = courseData;
-        const [result] = await pool.execute(
-            'INSERT INTO courses (course_name, course_code, faculty) VALUES (?, ?, ?)',
-            [course_name, course_code, faculty]
+        const stmt = db.prepare(
+            'INSERT INTO courses (course_name, course_code, faculty) VALUES (?, ?, ?)'
         );
-        return result.insertId;
+        const result = stmt.run(course_name, course_code, faculty);
+        return result.lastInsertRowid;
     }
 
-    static async update(id, courseData) {
+    static update(id, courseData) {
         const { course_name, course_code, faculty } = courseData;
-        await pool.execute(
-            'UPDATE courses SET course_name = ?, course_code = ?, faculty = ? WHERE id = ?',
-            [course_name, course_code, faculty, id]
+        const stmt = db.prepare(
+            'UPDATE courses SET course_name = ?, course_code = ?, faculty = ? WHERE id = ?'
         );
+        stmt.run(course_name, course_code, faculty, id);
     }
 
-    static async delete(id) {
-        await pool.execute('DELETE FROM courses WHERE id = ?', [id]);
+    static delete(id) {
+        const stmt = db.prepare('DELETE FROM courses WHERE id = ?');
+        stmt.run(id);
     }
 
-    static async search(query) {
-        const [rows] = await pool.execute(
-            'SELECT * FROM courses WHERE course_name LIKE ? OR course_code LIKE ?',
-            [`%${query}%`, `%${query}%`]
+    static search(query) {
+        const stmt = db.prepare(
+            'SELECT * FROM courses WHERE course_name LIKE ? OR course_code LIKE ?'
         );
-        return rows;
+        return stmt.all(`%${query}%`, `%${query}%`);
     }
 }
 

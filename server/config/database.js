@@ -1,13 +1,11 @@
-const mysql = require('mysql2/promise');
+const Database = require('better-sqlite3');
+const path = require('path');
 require('dotenv').config();
 
-const dbConfig = {
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'luct_reporting_system'
-};
+const dbPath = process.env.DB_PATH || path.resolve(__dirname, '..', 'luct_reporting_system.db');
+const db = new Database(dbPath);
 
-const pool = mysql.createPool(dbConfig);
+// Enable foreign keys
+db.pragma('foreign_keys = ON');
 
-module.exports = pool;
+module.exports = db;

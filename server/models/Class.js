@@ -1,78 +1,140 @@
-const pool = require('../config/database');
+const db = require('../config/database');
 
 class Class {
-    static async findAll() {
-        const [rows] = await pool.execute(`
-            SELECT c.*, co.course_name, co.course_code, u.full_name as lecturer_name
+    // 🔹 Fetch all classes with lecturer & course info
+    static findAll() {
+        const stmt = db.prepare(`
+            SELECT 
+                c.id,
+                c.class_name,
+                c.day_of_week,
+                c.semester,
+                c.venue,
+                c.scheduled_time,
+                co.course_name,
+                co.course_code,
+                u.full_name AS lecturer_name
             FROM classes c
             JOIN courses co ON c.course_id = co.id
             JOIN users u ON c.lecturer_id = u.id
+            ORDER BY c.day_of_week, c.scheduled_time
         `);
-        return rows;
+        return stmt.all();
     }
 
-    static async findById(id) {
-        const [rows] = await pool.execute(`
-            SELECT c.*, co.course_name, co.course_code, u.full_name as lecturer_name
+    // 🔹 Find one class by ID
+    static findById(id) {
+        const stmt = db.prepare(`
+            SELECT 
+                c.*,
+                co.course_name,
+                co.course_code,
+                u.full_name AS lecturer_name
             FROM classes c
             JOIN courses co ON c.course_id = co.id
             JOIN users u ON c.lecturer_id = u.id
             WHERE c.id = ?
-        `, [id]);
-        return rows[0];
+        `);
+        return stmt.get(id);
     }
 
-    static async findByLecturer(lecturerId) {
-        const [rows] = await pool.execute(`
-            SELECT c.*, co.course_name, co.course_code, co.faculty, u.full_name as lecturer_name
+    // 🔹 Find classes by lecturer
+    static findByLecturer(lecturerId) {
+        const stmt = db.prepare(`
+            SELECT 
+                c.*,
+                co.course_name,
+                co.course_code,
+                co.faculty,
+                u.full_name AS lecturer_name
             FROM classes c
             JOIN courses co ON c.course_id = co.id
             JOIN users u ON c.lecturer_id = u.id
             WHERE c.lecturer_id = ?
-        `, [lecturerId]);
-        return rows;
+            ORDER BY c.day_of_week, c.scheduled_time
+        `);
+        return stmt.all(lecturerId);
     }
 
-    static async findByCourse(courseId) {
-        const [rows] = await pool.execute(`
-            SELECT c.*, u.full_name as lecturer_name
+    // 🔹 Find classes by course
+    static findByCourse(courseId) {
+        const stmt = db.prepare(`
+            SELECT 
+                c.*,
+                u.full_name AS lecturer_name
             FROM classes c
             JOIN users u ON c.lecturer_id = u.id
             WHERE c.course_id = ?
-        `, [courseId]);
-        return rows;
+            ORDER BY c.day_of_week, c.scheduled_time
+        `);
+        return stmt.all(courseId);
     }
 
-    static async create(classData) {
-        const { course_id, lecturer_id, venue, scheduled_time, class_name } = classData;
-        const [result] = await pool.execute(
-            'INSERT INTO classes (course_id, lecturer_id, venue, scheduled_time, class_name) VALUES (?, ?, ?, ?, ?)',
-            [course_id, lecturer_id, venue, scheduled_time, class_name]
-        );
-        return result.insertId;
+    // 🔹 Create new class
+    static create(classData) {
+        const { 
+            course_id, 
+            lecturer_id, 
+            venue, 
+            scheduled_time, 
+            class_name, 
+            day_of_week, 
+            semester 
+        } = classData;
+
+        const stmt = db.prepare(`
+            INSERT INTO classes 
+            (course_id, lecturer_id, venue, scheduled_time, class_name, day_of_week, semester, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        `);
+        const result = stmt.run(course_id, lecturer_id, venue, scheduled_time, class_name, day_of_week, semester);
+        return result.lastInsertRowid;
     }
 
-    static async update(id, classData) {
-        const { course_id, lecturer_id, venue, scheduled_time, class_name } = classData;
-        await pool.execute(
-            'UPDATE classes SET course_id = ?, lecturer_id = ?, venue = ?, scheduled_time = ?, class_name = ? WHERE id = ?',
-            [course_id, lecturer_id, venue, scheduled_time, class_name, id]
-        );
+    // 🔹 Update existing class
+    static update(id, classData) {
+        const { 
+            course_id, 
+            lecturer_id, 
+            venue, 
+            scheduled_time, 
+            class_name, 
+            day_of_week, 
+            semester 
+        } = classData;
+
+        const stmt = db.prepare(`
+            UPDATE classes 
+            SET course_id = ?, lecturer_id = ?, venue = ?, scheduled_time = ?, 
+                class_name = ?, day_of_week = ?, semester = ? 
+            WHERE id = ?
+        `);
+        stmt.run(course_id, lecturer_id, venue, scheduled_time, class_name, day_of_week, semester, id);
     }
 
-    static async delete(id) {
-        await pool.execute('DELETE FROM classes WHERE id = ?', [id]);
+    // 🔹 Delete class
+    static delete(id) {
+        const stmt = db.prepare('DELETE FROM classes WHERE id = ?');
+        stmt.run(id);
     }
 
-    static async search(query) {
-        const [rows] = await pool.execute(`
-            SELECT c.*, co.course_name, co.course_code, u.full_name as lecturer_name
+    // 🔹 Search for classes by keyword
+    static search(query) {
+        const stmt = db.prepare(`
+            SELECT 
+                c.*, 
+                co.course_name, 
+                co.course_code, 
+                u.full_name AS lecturer_name
             FROM classes c
             JOIN courses co ON c.course_id = co.id
             JOIN users u ON c.lecturer_id = u.id
-            WHERE c.class_name LIKE ? OR co.course_name LIKE ? OR co.course_code LIKE ? OR u.full_name LIKE ?
-        `, [`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`]);
-        return rows;
+            WHERE c.class_name LIKE ? 
+               OR co.course_name LIKE ? 
+               OR co.course_code LIKE ? 
+               OR u.full_name LIKE ?
+        `);
+        return stmt.all(`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`);
     }
 }
 

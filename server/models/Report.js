@@ -1,7 +1,7 @@
-const pool = require('../config/database');
+const db = require('../config/database');
 
 class Report {
-    static async create(reportData) {
+    static create(reportData) {
         const {
             class_id,
             week_of_reporting,
@@ -13,60 +13,57 @@ class Report {
             total_registered_students
         } = reportData;
 
-        const [result] = await pool.execute(
+        const stmt = db.prepare(
             `INSERT INTO reports (
                 class_id, week_of_reporting, date_of_lecture, topic_taught,
                 learning_outcomes, lecturer_recommendations, actual_students_present,
                 total_registered_students
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                class_id, week_of_reporting, date_of_lecture, topic_taught,
-                learning_outcomes, lecturer_recommendations, actual_students_present,
-                total_registered_students
-            ]
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         );
-        return result.insertId;
+        const result = stmt.run(
+            class_id, week_of_reporting, date_of_lecture, topic_taught,
+            learning_outcomes, lecturer_recommendations, actual_students_present,
+            total_registered_students
+        );
+        return result.lastInsertRowid;
     }
 
-    static async findById(id) {
-        const [rows] = await pool.execute(
+    static findById(id) {
+        const stmt = db.prepare(
             `SELECT r.*, c.class_name, co.course_name, co.course_code, u.full_name as lecturer_name
              FROM reports r
              JOIN classes c ON r.class_id = c.id
              JOIN courses co ON c.course_id = co.id
              JOIN users u ON c.lecturer_id = u.id
-             WHERE r.id = ?`,
-            [id]
+             WHERE r.id = ?`
         );
-        return rows[0];
+        return stmt.get(id);
     }
 
-    static async findByLecturer(lecturerId) {
-        const [rows] = await pool.execute(
+    static findByLecturer(lecturerId) {
+        const stmt = db.prepare(
             `SELECT r.*, c.class_name, co.course_name, co.course_code, c.venue
              FROM reports r
              JOIN classes c ON r.class_id = c.id
              JOIN courses co ON c.course_id = co.id
-             WHERE c.lecturer_id = ?`,
-            [lecturerId]
+             WHERE c.lecturer_id = ?`
         );
-        return rows;
+        return stmt.all(lecturerId);
     }
 
-    static async findByFaculty(faculty) {
-        const [rows] = await pool.execute(
+    static findByFaculty(faculty) {
+        const stmt = db.prepare(
             `SELECT r.*, c.class_name, co.course_name, co.course_code, u.full_name as lecturer_name, c.venue
              FROM reports r
              JOIN classes c ON r.class_id = c.id
              JOIN courses co ON c.course_id = co.id
              JOIN users u ON c.lecturer_id = u.id
-             WHERE co.faculty = ?`,
-            [faculty]
+             WHERE co.faculty = ?`
         );
-        return rows;
+        return stmt.all(faculty);
     }
 
-    static async update(id, reportData) {
+    static update(id, reportData) {
         const {
             week_of_reporting,
             date_of_lecture,
@@ -77,25 +74,26 @@ class Report {
             total_registered_students
         } = reportData;
 
-        await pool.execute(
+        const stmt = db.prepare(
             `UPDATE reports SET
                 week_of_reporting = ?, date_of_lecture = ?, topic_taught = ?,
                 learning_outcomes = ?, lecturer_recommendations = ?,
                 actual_students_present = ?, total_registered_students = ?
-             WHERE id = ?`,
-            [
-                week_of_reporting, date_of_lecture, topic_taught,
-                learning_outcomes, lecturer_recommendations,
-                actual_students_present, total_registered_students, id
-            ]
+             WHERE id = ?`
+        );
+        stmt.run(
+            week_of_reporting, date_of_lecture, topic_taught,
+            learning_outcomes, lecturer_recommendations,
+            actual_students_present, total_registered_students, id
         );
     }
 
-    static async delete(id) {
-        await pool.execute('DELETE FROM reports WHERE id = ?', [id]);
+    static delete(id) {
+        const stmt = db.prepare('DELETE FROM reports WHERE id = ?');
+        stmt.run(id);
     }
 
-    static async search(query, faculty = null) {
+    static search(query, faculty = null) {
         let sql = `
             SELECT r.*, c.class_name, co.course_name, co.course_code, u.full_name as lecturer_name, c.venue
             FROM reports r
@@ -111,8 +109,8 @@ class Report {
             params.push(faculty);
         }
 
-        const [rows] = await pool.execute(sql, params);
-        return rows;
+        const stmt = db.prepare(sql);
+        return stmt.all(...params);
     }
 }
 
