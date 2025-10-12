@@ -22,7 +22,7 @@ A comprehensive web application for managing lecturer reporting, student ratings
 
 ### Backend
 - **Node.js** with Express.js
-- **MySQL** database
+- **SQLite** database
 - **JWT** for authentication
 - **bcrypt** for password hashing
 
@@ -34,7 +34,6 @@ A comprehensive web application for managing lecturer reporting, student ratings
 ## Prerequisites
 
 - Node.js (v16 or higher)
-- MySQL Server
 - npm or yarn
 
 ## Installation & Setup
@@ -54,9 +53,7 @@ npm install
 ```
 
 #### Database Configuration
-1. Ensure MySQL is running on your system
-2. Create a database named `luct_portal`
-3. Update database credentials in `server/config/database.js` if needed
+The SQLite database file will be created automatically in the server directory when the application starts. No additional configuration is required.
 
 #### Initialize Database
 ```bash
