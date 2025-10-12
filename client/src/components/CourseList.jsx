@@ -171,6 +171,8 @@ const CourseList = ({ user }) => {
 
           {loading ? (
             <p>Loading courses...</p>
+          ) : filteredCourses.length === 0 ? (
+            <div className="alert alert-warning">No courses found. Please check your backend or data.</div>
           ) : (
             <div className="table-responsive">
               <table className="table table-striped">

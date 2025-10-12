@@ -1,7 +1,36 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import ClassList from './ClassList';
 
 const Dashboard = ({ user }) => {
+  if (!user) {
+    const navigate = useNavigate();
+
+    const roles = [
+      { key: 'student', label: 'Student' },
+      { key: 'lecturer', label: 'Lecturer' },
+      { key: 'prl', label: 'Principal Lecturer (PRL)' },
+      { key: 'pl', label: 'Program Leader (PL)' }
+    ];
+
+    return (
+      <div className="container mt-5">
+        <h2>Select Your Role to Login</h2>
+        <div className="d-flex flex-wrap gap-3 mt-3">
+          {roles.map(role => (
+            <button
+              key={role.key}
+              className="btn btn-primary"
+              onClick={() => navigate('/login', { state: { preselectedRole: role.key } })}
+            >
+              {role.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const roles = {
     student: {
       label: 'Student',
@@ -67,6 +96,11 @@ const Dashboard = ({ user }) => {
           </Link>
         ))}
       </div>
+      {(user.role === 'lecturer' || user.role === 'prl' || user.role === 'pl') && (
+        <div className="mt-4">
+          <ClassList user={user} />
+        </div>
+      )}
     </div>
   );
 };

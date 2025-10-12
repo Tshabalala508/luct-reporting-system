@@ -14,7 +14,7 @@ const Navigation = ({ user, setUser }) => {
     return (
       <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
         <div className="container">
-          <Link className="navbar-brand" to="/dashboard">
+          <Link className="navbar-brand" to="/">
             LUCT Reporting System
           </Link>
         </div>

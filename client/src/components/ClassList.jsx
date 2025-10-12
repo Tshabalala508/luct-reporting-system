@@ -65,6 +65,8 @@ const ClassList = ({ user }) => {
 
           {loading ? (
             <p>Loading classes...</p>
+          ) : classes.length === 0 ? (
+            <div className="alert alert-warning">No classes found. Please check your backend or data.</div>
           ) : (
             <div className="table-responsive">
               <table className="table table-striped">

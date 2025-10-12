@@ -15,6 +15,9 @@ import Navigation from './components/Navigation'
 import Footer from './components/Footer'
 import './styles/App.css'
 
+// Set axios base URL to point to the backend server
+axios.defaults.baseURL = 'http://localhost:5000'
+
 function App() {
   const [user, setUser] = React.useState(null)
 
@@ -56,7 +59,10 @@ function App() {
     <div className="App">
       <Routes>
         <Route path="/login" element={<Login setUser={setUser} />} />
-        <Route path="/" element={<Layout><Home /></Layout>} />
+        <Route path="/" element={
+          user ? <Layout><Dashboard user={user} /></Layout> : <Layout><Dashboard user={user} /></Layout>
+        } />
+        <Route path="/home" element={<Layout><Home /></Layout>} />
         <Route path="/dashboard" element={
           <ProtectedRoute>
             <Layout>

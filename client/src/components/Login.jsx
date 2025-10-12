@@ -32,15 +32,14 @@ const Login = ({ setUser }) => {
     try {
       if (isRegister) {
         await axios.post('/api/auth/register', formData)
-        setSuccess('Registration successful! Please login.')
-        setIsRegister(false)
-        setFormData({
+        // Auto-login after successful registration
+        const loginResponse = await axios.post('/api/auth/login', {
           email: formData.email,
-          password: '',
-          full_name: '',
-          role: 'student',
-          faculty: ''
+          password: formData.password
         })
+        setUser(loginResponse.data.user)
+        localStorage.setItem('token', loginResponse.data.token)
+        navigate('/dashboard')
       } else {
         const response = await axios.post('/api/auth/login', {
           email: formData.email,
